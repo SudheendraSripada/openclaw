@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: ollama-coder-backend
+    runtime: docker
+    plan: pro # Note: You need at least 'Pro' (8GB RAM) for coding models
+    envVars:
+      - key: OLLAMA_HOST
+        value: 0.0.0.0
+      - key: OLLAMA_ORIGINS
+        value: "*"
+    disk:
+      name: ollama-storage
+      mountPath: /root/.ollama
+      sizeGB: 20 # Models are large; 20GB is safe
+
+  - type: web
+    name: ollama-webui
+    runtime: image
+    image: ghcr.io/open-webui/open-webui:main
+    plan: starter # WebUI is lightweight
+    envVars:
+      - key: OLLAMA_BASE_URL
+        value: http://ollama-coder-backend:11434
+      - key: WEBUI_SECRET_KEY
+        generateValue: true
